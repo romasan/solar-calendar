@@ -4,6 +4,7 @@ import { CitySearch } from './components/CitySearch';
 import { TodayCard } from './components/TodayCard';
 import { ResultCard } from './components/ResultCard';
 import { ToleranceControl } from './components/ToleranceControl';
+import { DayPicker } from './components/DayPicker';
 import { SunIcon, Spinner } from './components/Icons';
 import { SUGGESTED_CITIES } from './lib/cities';
 import { useSolarCalendar } from './hooks/useSolarCalendar';
@@ -16,9 +17,10 @@ export default function App() {
   const [city, setCity] = useState<City | null>(null);
   const [mode, setMode] = useState<ToleranceMode>('practical');
   const [practicalTolerance, setPracticalTolerance] = useState(DEFAULT_TOLERANCE);
+  const [selectedDate, setSelectedDate] = useState<string | null>(null);
 
   const toleranceSec = mode === 'exact' ? 1 : practicalTolerance;
-  const { data, metricResults, loading, error } = useSolarCalendar(city, toleranceSec);
+  const { data, metricResults, loading, error } = useSolarCalendar(city, toleranceSec, selectedDate);
 
   return (
     <div className="app">
@@ -29,7 +31,7 @@ export default function App() {
         <h1 className="app-title">Солнечный календарь</h1>
         <p className="app-subtitle">
           Найдите дни года с тем же временем восхода, заката и той же длительностью светового дня,
-          что и сегодня в выбранном городе.
+          что и в выбранную дату (по умолчанию — сегодня) в выбранном городе.
         </p>
       </header>
 
@@ -64,6 +66,14 @@ export default function App() {
               </button>
             </div>
 
+            {data && (
+              <DayPicker
+                value={selectedDate ?? data.todayISO}
+                todayISO={data.todayISO}
+                onChange={setSelectedDate}
+              />
+            )}
+
             <ToleranceControl
               mode={mode}
               tolerance={practicalTolerance}
@@ -86,10 +96,10 @@ export default function App() {
 
         {!loading && !error && data && metricResults && city && (
           <>
-            <TodayCard city={city} today={data.today} />
+            <TodayCard city={city} today={data.today} isToday={data.isToday} />
             <div className="results">
               {CARD_ORDER.map((m) => (
-                <ResultCard key={m} result={metricResults[m]} />
+                <ResultCard key={m} result={metricResults[m]} isToday={data.isToday} />
               ))}
             </div>
           </>

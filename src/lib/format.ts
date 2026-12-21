@@ -88,6 +88,19 @@ export function formatDayOffset(days: number): string {
   return `${Math.abs(days)} ${pluralDays(Math.abs(days))} назад`;
 }
 
+/** Сдвинуть ISO-дату yyyy-MM-dd на указанное число дней. */
+export function shiftISODate(dateISO: string, deltaDays: number): string {
+  const dt = DateTime.fromISO(dateISO);
+  if (!dt.isValid) return dateISO;
+  return dt.plus({ days: deltaDays }).toISODate() as string;
+}
+
+/** Проверка, что строка — корректная ISO-дата yyyy-MM-dd. */
+export function isValidISODate(value: string): boolean {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
+  return DateTime.fromISO(value).isValid;
+}
+
 /** Флаг страны из двухбуквенного кода (для отображения). */
 export function countryFlag(code: string): string {
   if (!code || code.length !== 2) return '';

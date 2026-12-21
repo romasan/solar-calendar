@@ -8,13 +8,20 @@ import { getCachedDays, setCachedDays } from '../lib/cache';
 
 export interface SolarData {
   year: number;
+  /** Сегодняшняя дата в часовом поясе города (yyyy-MM-dd). */
   todayISO: string;
+  /** Дата, для которой выполняется сравнение: выбранная пользователем или сегодня. */
+  baseISO: string;
+  /** Индекс базовой даты в массиве дней года. */
   todayIndex: number;
   days: DayResult[];
+  /** Данные базовой даты. */
   today: DayResult;
+  /** Истина, если базовая дата совпадает с сегодняшней. */
+  isToday: boolean;
 }
 
-export function useSolarCalendar(city: City | null, toleranceSec: number) {
+export function useSolarCalendar(city: City | null, toleranceSec: number, selectedDate: string | null) {
   const [data, setData] = useState<SolarData | null>(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -34,20 +41,33 @@ export function useSolarCalendar(city: City | null, toleranceSec: number) {
     // Откладываем тяжёлый расчёт, чтобы интерфейс успел отрисовать спиннер.
     const timer = setTimeout(() => {
       try {
-        const { todayISO, year } = localToday(city.timezone);
+        const local = localToday(city.timezone);
+        const baseISO = selectedDate ?? local.todayISO;
+        const year = Number(baseISO.slice(0, 4));
+        if (!Number.isFinite(year)) {
+          throw new Error('Некорректная выбранная дата.');
+        }
         let days = getCachedDays(city.latitude, city.longitude, city.timezone, year);
         if (!days) {
           days = computeDaysForYear(city.latitude, city.longitude, city.timezone, year);
           setCachedDays(city.latitude, city.longitude, city.timezone, year, days);
         }
-        const todayIndex = findTodayIndex(days, todayISO);
+        const todayIndex = findTodayIndex(days, baseISO);
         if (cancelled) return;
         if (todayIndex < 0) {
-          setError('Не удалось определить сегодняшнюю дату в выбранном часовом поясе.');
+          setError('Не удалось определить выбранную дату в часовом поясе города.');
           setData(null);
           return;
         }
-        setData({ year, todayISO, todayIndex, days, today: days[todayIndex] });
+        setData({
+          year,
+          todayISO: local.todayISO,
+          baseISO,
+          todayIndex,
+          days,
+          today: days[todayIndex],
+          isToday: baseISO === local.todayISO,
+        });
       } catch (e) {
         if (!cancelled) {
           setError(e instanceof Error ? e.message : 'Не удалось выполнить расчёт.');
@@ -62,7 +82,7 @@ export function useSolarCalendar(city: City | null, toleranceSec: number) {
       cancelled = true;
       clearTimeout(timer);
     };
-  }, [city]);
+  }, [city, selectedDate]);
 
   const metricResults = useMemo<Record<Metric, MetricResult> | null>(() => {
     if (!data) return null;

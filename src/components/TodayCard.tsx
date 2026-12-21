@@ -6,13 +6,14 @@ import { SunriseIcon, SunsetIcon, DaylightIcon } from './Icons';
 interface Props {
   city: City;
   today: DayResult;
+  isToday: boolean;
 }
 
-export function TodayCard({ city, today }: Props) {
+export function TodayCard({ city, today, isToday }: Props) {
   const polar = today.state !== 'normal';
 
   return (
-    <section className="today-card" aria-label="Сегодняшние данные">
+    <section className="today-card" aria-label={isToday ? 'Сегодняшние данные' : 'Данные на выбранную дату'}>
       <header className="today-card-header">
         <div className="today-city">
           <span className="today-flag">{countryFlag(city.countryCode)}</span>

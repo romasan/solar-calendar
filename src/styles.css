@@ -288,6 +288,93 @@ body {
   color: var(--ink);
 }
 
+/* ---------- Day picker ---------- */
+
+.day-picker {
+  margin: 14px 0 0;
+  padding: 16px 18px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow-sm);
+}
+
+.day-picker-label {
+  font-size: 0.82rem;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--ink-faint);
+  margin-bottom: 10px;
+}
+
+.day-picker-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+}
+
+.day-picker-nav {
+  display: inline-flex;
+  align-items: stretch;
+  gap: 6px;
+}
+
+.day-picker-step {
+  border: 1px solid var(--line);
+  background: var(--surface-2);
+  color: var(--ink);
+  width: 38px;
+  border-radius: 10px;
+  font-size: 20px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.day-picker-step:hover {
+  border-color: var(--sun);
+  background: #fff7e8;
+}
+
+.day-picker-input {
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 7px 10px;
+  font: inherit;
+  font-size: 0.95rem;
+  color: var(--ink);
+  background: #fff;
+}
+
+.day-picker-today {
+  border: 1px solid var(--line);
+  background: #fff;
+  color: var(--ink-soft);
+  border-radius: 999px;
+  padding: 7px 14px;
+  font-size: 0.9rem;
+  cursor: pointer;
+}
+
+.day-picker-today:hover:not(:disabled) {
+  border-color: var(--sun);
+  color: var(--sun-deep);
+  background: #fff6e4;
+}
+
+.day-picker-today.active,
+.day-picker-today:disabled {
+  background: var(--ink);
+  border-color: var(--ink);
+  color: #fff;
+  cursor: default;
+}
+
+.day-picker-hint {
+  color: var(--ink-faint);
+  font-size: 0.88rem;
+}
+
 /* ---------- Tolerance control ---------- */
 
 .tolerance {
