@@ -25,6 +25,21 @@ export const MONTHS_GEN_RU = [
   'декабря',
 ];
 
+export const MONTHS_SHORT_RU = [
+  'янв',
+  'фев',
+  'мар',
+  'апр',
+  'май',
+  'июн',
+  'июл',
+  'авг',
+  'сен',
+  'окт',
+  'ноя',
+  'дек',
+];
+
 function pad2(n: number): string {
   return String(n).padStart(2, '0');
 }
@@ -33,6 +48,12 @@ function pad2(n: number): string {
 export function formatDateRu(dateISO: string): string {
   const dt = DateTime.fromISO(dateISO);
   return `${dt.day} ${MONTHS_GEN_RU[dt.month - 1]} ${dt.year} года`;
+}
+
+/** «9 фев» — короткая дата для графиков. */
+export function formatDateShortRu(dateISO: string): string {
+  const dt = DateTime.fromISO(dateISO);
+  return `${dt.day} ${MONTHS_SHORT_RU[dt.month - 1]}`;
 }
 
 /** «понедельник» (строчными). */

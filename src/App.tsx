@@ -5,6 +5,7 @@ import { TodayCard } from './components/TodayCard';
 import { ResultCard } from './components/ResultCard';
 import { ToleranceControl } from './components/ToleranceControl';
 import { DayPicker } from './components/DayPicker';
+import { YearCharts } from './components/YearCharts';
 import { SunIcon, Spinner } from './components/Icons';
 import { SUGGESTED_CITIES } from './lib/cities';
 import { useSolarCalendar } from './hooks/useSolarCalendar';
@@ -97,6 +98,10 @@ export default function App() {
         {!loading && !error && data && metricResults && city && (
           <>
             <TodayCard city={city} today={data.today} isToday={data.isToday} />
+            <YearCharts
+              data={data}
+              onSelectDate={(iso) => setSelectedDate(iso === data.todayISO ? null : iso)}
+            />
             <div className="results">
               {CARD_ORDER.map((m) => (
                 <ResultCard key={m} result={metricResults[m]} isToday={data.isToday} />
